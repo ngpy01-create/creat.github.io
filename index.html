@@ -1,0 +1,75 @@
+html
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>3D 人體解剖與動作發力互動溫習網</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --muscle:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang HK",sans-serif; }
+    body { background:var(--bg); color:var(--text); padding-bottom:40px; }
+    header { background:#020617; padding:14px 16px; border-bottom:1px solid #334155; position:sticky; top:0; z-index:50; }
+    header h1 { font-size:1.1rem; color:var(--accent); }
+    header p { font-size:0.78rem; color:var(--muted); margin-top:2px; }
+    #canvas-container { width:100%; height:310px; background:radial-gradient(circle,#1e293b 0%,#090d16 100%); position:relative; touch-action:none; border-bottom:1px solid #334155; }
+    .controls-overlay { position:absolute; bottom:10px; left:8px; right:8px; display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+    .btn-3d { background:rgba(15,23,42,0.88); border:1px solid #475569; color:#fff; padding:6px 10px; border-radius:20px; font-size:0.75rem; cursor:pointer; }
+    .btn-3d.active { background:var(--accent); color:#0f172a; font-weight:bold; }
+    .hud-label { position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.7); padding:8px 12px; border-radius:10px; font-size:0.78rem; border-left:3px solid var(--muscle); max-width:88%; line-height:1.4; }
+    .tabs { display:flex; overflow-x:auto; background:#1e293b; border-bottom:1px solid #334155; }
+    .tab-btn { flex:0 0 auto; padding:12px 15px; background:none; border:none; color:var(--muted); font-size:0.86rem; font-weight:600; border-bottom:3px solid transparent; cursor:pointer; }
+    .tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+    .section { display:none; padding:16px; max-width:800px; margin:0 auto; }
+    .section.active { display:block; }
+    .card { background:var(--card); border-radius:12px; padding:14px; margin-bottom:12px; border:1px solid #334155; }
+    .card h3 { font-size:0.98rem; color:var(--accent); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .badge { font-size:0.7rem; padding:2px 8px; border-radius:12px; background:#334155; color:#e2e8f0; white-space:nowrap; }
+    p.plain { font-size:0.86rem; line-height:1.55; color:#cbd5e1; margin-top:6px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .info-box { background:#0f172a; padding:8px 10px; border-radius:8px; font-size:0.78rem; line-height:1.45; }
+    .info-box strong { display:block; color:var(--muted); font-size:0.72rem; margin-bottom:2px; }
+    input.search { width:100%; padding:10px 14px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; margin-bottom:12px; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🦴 3D 人體生理解剖與動作溫習網</h1>
+  <p>骨骼・62肌肉起止點・12關節・神經・42動作・三平面與收縮</p>
+</header>
+
+<div id="canvas-container">
+  <div class="hud-label" id="hud-info"><strong>3D 模型就緒：</strong>拖曳旋轉，點擊下方按鈕切換起止點與三平面。</div>
+  <div class="controls-overlay">
+    <button class="btn-3d active" onclick="toggleLayer('all', this)">全身透視</button>
+    <button class="btn-3d" onclick="toggleLayer('originInsertion', this)">顯示起止點 (O/I)</button>
+    <button class="btn-3d" onclick="toggleLayer('planes', this)">顯示三平面</button>
+    <button class="btn-3d" onclick="simulateFlexion()">▶ 模擬屈曲收縮</button>
+  </div>
+</div>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('basics', this)">1. 三平面與三收縮</button>
+  <button class="tab-btn" onclick="switchTab('joints', this)">2. 12大關節順序</button>
+  <button class="tab-btn" onclick="switchTab('muscles', this)">3. 62條肌肉起止點</button>
+  <button class="tab-btn" onclick="switchTab('movements', this)">4. 42動作發力分析</button>
+  <button class="tab-btn" onclick="switchTab('videos', this)">5. 教學影片溫習</button>
+</nav>
+
+<div id="basics" class="section active"></div>
+<div id="joints" class="section"><div id="joints-list"></div></div>
+<div id="muscles" class="section">
+  <input type="text" class="search" id="muscleSearch" placeholder="搜尋肌肉中英文、起止點或神經..." onkeyup="renderMuscles()">
+  <div id="muscles-list"></div>
+</div>
+<div id="movements" class="section">
+  <input type="text" class="search" id="moveSearch" placeholder="搜尋動作名稱、平面或發力肌群..." onkeyup="renderMovements()">
+  <div id="movements-list"></div>
+</div>
+<div id="videos" class="section"><div id="videos-list"></div></div>
+
+<script src="3d.js"></script>
+<script src="data.js"></script>
+</body>
+</html>
